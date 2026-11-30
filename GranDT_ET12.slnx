@@ -6,9 +6,9 @@
     <File Path="scripts/02_usuarios.sql" />
   </Folder>
   <Folder Name="/Doc/">
-    <File Path="../../Users/nvcha/OneDrive/Imágenes/Screenshots/DER_GranDT.png" />
-    <File Path="../../Users/nvcha/OneDrive/Imágenes/Screenshots/Diagrama de Interfaces con sus repos_GranDT.png" />
-    <File Path="../../Users/nvcha/OneDrive/Imágenes/Screenshots/DiagramaEntidades_GranDT.png" />
+    <File Path="doc/DER_GranDT.png" />
+    <File Path="doc/Diagrama de Interfaces con sus repos_GranDT.png" />
+    <File Path="doc/DiagramaEntidades_GranDT.png" />
     <File Path="Bitacora.md" />
     <File Path="Contraste.md" />
     <File Path="Contrato_API.md" />

@@ -6,7 +6,7 @@ Este repositorio contiene el código fuente, la estructura de base de datos, los
 
 Los archivos y carpetas clave :
 
-backup/torneo.sql: Respaldo completo de la base de datos anonimizada (esquema, tablas, triggers, funciones y datos iniciales de futbolistas y equipos).
+backup/torneo.sql: Respaldo de solo datos (inserciones de filas) de la base de datos anonimizada (sin sentencias de creación de tablas, vistas, triggers, funciones, procedimientos ni eventos).
 
 scripts/02_usuarios.sql: Script idempotente para la creación de usuarios y gestión de privilegios del sistema.
 
@@ -24,7 +24,7 @@ Credenciales de Ejemplo: Las contraseñas incluidas en los scripts (PasswordAdmi
 
 Para inicializar la base de datos desde cero en un servidor MySQL local, se debe seguir estrictamente este orden de ejecución:
 
-Estructura y Esquema Base: Asegurarse de contar con la base de datos creada:
+Estructura y Esquema Base (scripts/00 DDL.sql y scripts/02 Triggers.sql): Crear la base de datos, tablas y triggers ejecutando `scripts/00 DDL.sql` y luego `scripts/02 Triggers.sql` (o asegurarse de contar con la base creada):
 
 CREATE DATABASE IF NOT EXISTS GranDT_ET12 CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 USE GranDT_ET12;
@@ -39,13 +39,13 @@ GRANT SELECT ON GranDT_ET12.* TO 'invitado_gran_dt'@'localhost';
 
 FLUSH PRIVILEGES;
 
-Restauración del Respaldo Operativo (backup/torneo.sql): Carga los datos maestros de equipos, futbolistas, triggers y funciones almacenadas.
+Restauración del Respaldo Operativo (backup/torneo.sql): Carga únicamente los datos iniciales (filas) de equipos, futbolistas y usuario sobre las tablas ya creadas.
 
 🔄 4. Instrucciones para la Restauración del Backup
 
 Opción A: Mediante la Consola de Comandos (CMD / Terminal)
 
-Abrir la terminal y ejecutar el comando mysqldump o mysql apuntando al archivo de respaldo:
+Con la estructura ya creada (`scripts/00 DDL.sql`), abrir la terminal y ejecutar el comando `mysql` apuntando al archivo de respaldo de datos:
 
 mysql -u root -p GranDT_ET12 < backup/torneo.sql
 
