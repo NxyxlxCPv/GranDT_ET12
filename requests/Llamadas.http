@@ -1,0 +1,253 @@
+# ==============================================================================
+# REST Client (.http) - API de Fútbol Fantasy
+# Base URL por defecto: http://localhost:8080
+# Tip: Podés cambiar @baseUrl o definir entornos en settings.json de VS Code
+# ==============================================================================
+
+@baseUrl = http://localhost:8080
+@contentType = application/json
+
+# Variables de ejemplo (ajustá los IDs y fechas según tu base de datos / pruebas)
+@futbolistaId = 1
+@usuarioId = 1
+@plantillaId = 1
+@fecha = 2026-11-29
+
+
+# ------------------------------------------------------------------------------
+# 1. GET /api/equipos -> 200, lista de equipos
+# ------------------------------------------------------------------------------
+### Listar todos los equipos
+GET {{baseUrl}}/api/equipos
+Accept: {{contentType}}
+
+
+# ------------------------------------------------------------------------------
+# 2. GET /api/futbolistas -> 200, lista de futbolistas con equipo y cotización
+# ------------------------------------------------------------------------------
+### Listar futbolistas con equipo y cotización
+GET {{baseUrl}}/api/futbolistas
+Accept: {{contentType}}
+
+
+# ------------------------------------------------------------------------------
+# 3. POST /api/futbolistas -> 201, futbolista creado; 400 o 409 si corresponde
+# ------------------------------------------------------------------------------
+### Crear futbolista (esperado: 201 Created)
+POST {{baseUrl}}/api/futbolistas
+Content-Type: {{contentType}}
+
+{
+  "nombre": "Julián Álvarez",
+  "posicion": "DEL",
+  "cotizacion": 12500000,
+  "equipoId": 1
+}
+
+### [Caso de error - 400 Bad Request] Futbolista con datos inválidos
+POST {{baseUrl}}/api/futbolistas
+Content-Type: {{contentType}}
+
+{
+  "nombre": "",
+  "posicion": "INVALIDA",
+  "cotizacion": -100,
+  "equipoId": null
+}
+
+### [Caso de error - 409 Conflict] Futbolista duplicado / conflicto de negocio
+POST {{baseUrl}}/api/futbolistas
+Content-Type: {{contentType}}
+
+{
+  "nombre": "Julián Álvarez",
+  "posicion": "DEL",
+  "cotizacion": 12500000,
+  "equipoId": 1
+}
+
+
+# ------------------------------------------------------------------------------
+# 4. POST /api/usuarios -> 201, usuario creado sin exponer contraseña; 400 o 409
+# ------------------------------------------------------------------------------
+### Crear usuario (esperado: 201 Created, respuesta sin password)
+POST {{baseUrl}}/api/usuarios
+Content-Type: {{contentType}}
+
+{
+  "nombre": "Martín Gómez",
+  "email": "martin.gomez@example.com",
+  "password": "PasswordSegura123!"
+}
+
+### [Caso de error - 400 Bad Request] Usuario con datos inválidos
+POST {{baseUrl}}/api/usuarios
+Content-Type: {{contentType}}
+
+{
+  "nombre": "",
+  "email": "correo-no-valido",
+  "password": "123"
+}
+
+### [Caso de error - 409 Conflict] Usuario con email ya existente
+POST {{baseUrl}}/api/usuarios
+Content-Type: {{contentType}}
+
+{
+  "nombre": "Martín Gómez",
+  "email": "martin.gomez@example.com",
+  "password": "PasswordSegura123!"
+}
+
+
+# ------------------------------------------------------------------------------
+# 5. POST /api/futbolistas/{id}/puntuaciones -> 201; 400, 404 o 409
+# ------------------------------------------------------------------------------
+### Registrar puntuación de un futbolista (esperado: 201 Created)
+POST {{baseUrl}}/api/futbolistas/{{futbolistaId}}/puntuaciones
+Content-Type: {{contentType}}
+
+{
+  "fecha": "{{fecha}}",
+  "puntos": 8.5,
+  "comentario": "1 gol y asistencia"
+}
+
+### [Caso de error - 400 Bad Request] Puntuación inválida
+POST {{baseUrl}}/api/futbolistas/{{futbolistaId}}/puntuaciones
+Content-Type: {{contentType}}
+
+{
+  "fecha": "fecha-invalida",
+  "puntos": -50
+}
+
+### [Caso de error - 404 Not Found] Futbolista inexistente
+POST {{baseUrl}}/api/futbolistas/999999/puntuaciones
+Content-Type: {{contentType}}
+
+{
+  "fecha": "{{fecha}}",
+  "puntos": 7.0
+}
+
+### [Caso de error - 409 Conflict] Puntuación duplicada para la misma fecha/jornada
+POST {{baseUrl}}/api/futbolistas/{{futbolistaId}}/puntuaciones
+Content-Type: {{contentType}}
+
+{
+  "fecha": "{{fecha}}",
+  "puntos": 8.5
+}
+
+
+# ------------------------------------------------------------------------------
+# 6. GET /api/usuarios/{id}/plantillas -> 200, lista de plantillas; 404 si no existe
+# ------------------------------------------------------------------------------
+### Listar plantillas de un usuario (esperado: 200 OK)
+GET {{baseUrl}}/api/usuarios/{{usuarioId}}/plantillas
+Accept: {{contentType}}
+
+### [Caso de error - 404 Not Found] Usuario inexistente
+GET {{baseUrl}}/api/usuarios/999999/plantillas
+Accept: {{contentType}}
+
+
+# ------------------------------------------------------------------------------
+# 7. POST /api/usuarios/{id}/plantillas -> 201, plantilla creada; 400 o 404
+# ------------------------------------------------------------------------------
+### Crear plantilla para un usuario (esperado: 201 Created)
+POST {{baseUrl}}/api/usuarios/{{usuarioId}}/plantillas
+Content-Type: {{contentType}}
+
+{
+  "nombre": "Equipo Titular Fecha 10",
+  "presupuestoMaximo": 100000000
+}
+
+### [Caso de error - 400 Bad Request] Datos de plantilla inválidos
+POST {{baseUrl}}/api/usuarios/{{usuarioId}}/plantillas
+Content-Type: {{contentType}}
+
+{
+  "nombre": "",
+  "presupuestoMaximo": -1
+}
+
+### [Caso de error - 404 Not Found] Usuario inexistente al crear plantilla
+POST {{baseUrl}}/api/usuarios/999999/plantillas
+Content-Type: {{contentType}}
+
+{
+  "nombre": "Equipo Fantasma",
+  "presupuestoMaximo": 100000000
+}
+
+
+# ------------------------------------------------------------------------------
+# 8. POST /api/plantillas/{id}/jugadores -> 200, plantilla actualizada; 400, 404 o 409
+# ------------------------------------------------------------------------------
+### Agregar o actualizar jugador en plantilla (esperado: 200 OK)
+POST {{baseUrl}}/api/plantillas/{{plantillaId}}/jugadores
+Content-Type: {{contentType}}
+
+{
+  "futbolistaId": 1,
+  "esTitular": true
+}
+
+### [Caso de error - 400 Bad Request] Payload inválido al agregar jugador
+POST {{baseUrl}}/api/plantillas/{{plantillaId}}/jugadores
+Content-Type: {{contentType}}
+
+{
+  "futbolistaId": null,
+  "esTitular": "no-booleano"
+}
+
+### [Caso de error - 404 Not Found] Plantilla o futbolista inexistente
+POST {{baseUrl}}/api/plantillas/999999/jugadores
+Content-Type: {{contentType}}
+
+{
+  "futbolistaId": 999999,
+  "esTitular": true
+}
+
+### [Caso de error - 409 Conflict] Sin presupuesto, cupo lleno o jugador ya en plantilla
+POST {{baseUrl}}/api/plantillas/{{plantillaId}}/jugadores
+Content-Type: {{contentType}}
+
+{
+  "futbolistaId": 1,
+  "esTitular": true
+}
+
+
+# ------------------------------------------------------------------------------
+# 9. GET /api/plantillas/{id}/validez -> 200, presupuesto, composición y validación; 404
+# ------------------------------------------------------------------------------
+### Consultar validez de plantilla (esperado: 200 OK)
+GET {{baseUrl}}/api/plantillas/{{plantillaId}}/validez
+Accept: {{contentType}}
+
+### [Caso de error - 404 Not Found] Plantilla inexistente
+GET {{baseUrl}}/api/plantillas/999999/validez
+Accept: {{contentType}}
+
+
+# ------------------------------------------------------------------------------
+# 10. GET /api/plantillas/{id}/puntaje/{fecha} -> 200, puntaje total de titulares; 400 o 404
+# ------------------------------------------------------------------------------
+### Consultar puntaje total de titulares en una fecha (esperado: 200 OK)
+GET {{baseUrl}}/api/plantillas/{{plantillaId}}/puntaje/{{fecha}}
+Accept: {{contentType}}
+
+### [Caso de error - 400 Bad Request] Formato de fecha inválido
+GET {{baseUrl}}/api/plantillas/{{plantillaId}}/puntaje/fecha-invalida
+Accept: {{contentType}}
+
+### [Caso de error - 404 Not Found] Plantilla inexistente
+GET {{baseUrl}}/api/plantillas/999999/puntaje/{{fecha}}
+Accept: {{contentType}}
