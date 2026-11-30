@@ -4,7 +4,7 @@
 # Tip: Podés cambiar @baseUrl o definir entornos en settings.json de VS Code
 # ==============================================================================
 
-@baseUrl = http://localhost:8080
+@baseUrl = http://localhost:5118
 @contentType = application/json
 
 # Variables de ejemplo (ajustá los IDs y fechas según tu base de datos / pruebas)
@@ -18,7 +18,7 @@
 # 1. GET /api/equipos -> 200, lista de equipos
 # ------------------------------------------------------------------------------
 ### Listar todos los equipos
-GET {{baseUrl}}/api/equipos
+GET {{baseUrl}}/equipos
 Accept: {{contentType}}
 
 
@@ -26,7 +26,7 @@ Accept: {{contentType}}
 # 2. GET /api/futbolistas -> 200, lista de futbolistas con equipo y cotización
 # ------------------------------------------------------------------------------
 ### Listar futbolistas con equipo y cotización
-GET {{baseUrl}}/api/futbolistas
+GET {{baseUrl}}/futbolistas
 Accept: {{contentType}}
 
 
@@ -34,13 +34,16 @@ Accept: {{contentType}}
 # 3. POST /api/futbolistas -> 201, futbolista creado; 400 o 409 si corresponde
 # ------------------------------------------------------------------------------
 ### Crear futbolista (esperado: 201 Created)
-POST {{baseUrl}}/api/futbolistas
+POST {{baseUrl}}/futbolistas
 Content-Type: {{contentType}}
 
 {
-  "nombre": "Julián Álvarez",
-  "posicion": "DEL",
-  "cotizacion": 12500000,
+  "nombre": "Julián",
+  "apellido": "Álvarez",
+  "apodo": "La Araña",
+  "fechaNacimiento": "2000-01-31",
+  "tipo": "Delantero",
+  "cotizacion": 12500000.00,
   "equipoId": 1
 }
 
