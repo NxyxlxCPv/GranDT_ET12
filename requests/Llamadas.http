@@ -9,7 +9,6 @@
 @contentType = application/json
 
 # Variables de ejemplo (ajustá los IDs y fechas según tu base de datos / pruebas)
-# Nota: con scripts/01 Inserts.sql existe Usuario Id = 1; al ejecutar POST /usuarios se crea Id = 2.
 @futbolistaId = 1
 @usuarioId = 2
 @plantillaId = 1
@@ -84,7 +83,7 @@ Content-Type: {{contentType}}
 # ------------------------------------------------------------------------------
 # 4. POST /api/usuarios -> 201, usuario creado sin exponer contraseña; 400 o 409
 # ------------------------------------------------------------------------------
-### Crear usuario (contrato: 201 Created sin password -> real: 200 OK {"id": ...})
+### Crear usuario (contrato: 201 Created sin password )
 POST {{baseUrl}}/usuarios
 Content-Type: {{contentType}}
 
@@ -109,8 +108,6 @@ Content-Type: {{contentType}}
 }
 
 ### [Caso de error - 400 Bad Request real] Usuario con email ya existente
-# Contrato original: esperaba 409 Conflict.
-
 POST {{baseUrl}}/usuarios
 Content-Type: {{contentType}}
 
@@ -137,7 +134,7 @@ Content-Type: {{contentType}}
   "puntaje": 8.5
 }
 
-### [Caso de error - 400 Bad Request] Puntuación inválida (numeroFecha fuera de 1..49)
+### [Caso de error - 400 Bad Request] Puntuación inválida 
 
 POST {{baseUrl}}/puntuaciones
 Content-Type: {{contentType}}
@@ -185,7 +182,7 @@ Accept: {{contentType}}
 # ------------------------------------------------------------------------------
 # 7. POST /api/usuarios/{id}/plantillas -> 201, plantilla creada; 400 o 404
 # ------------------------------------------------------------------------------
-### Crear plantilla para un usuario (contrato: 201 -> real: 200 OK {"id": ...})
+### Crear plantilla para un usuario (contrato: 201 )
 
 POST {{baseUrl}}/usuarios/{{usuarioId}}/plantillas
 Accept: {{contentType}}
@@ -199,8 +196,7 @@ Accept: {{contentType}}
 # ------------------------------------------------------------------------------
 # 8. POST /api/plantillas/{id}/jugadores -> 200, plantilla actualizada; 400, 404 o 409
 # ------------------------------------------------------------------------------
-### Agregar jugador a plantilla (comportamiento real: 200 OK {"mensaje": "..."})
-
+### Agregar  jugador en plantilla (esperado: 200 OK)
 POST {{baseUrl}}/plantillas/{{plantillaId}}/jugadores/{{futbolistaId}}?esTitular=false
 Accept: {{contentType}}
 
@@ -211,7 +207,6 @@ POST {{baseUrl}}/plantillas/999999/jugadores/{{futbolistaId}}?esTitular=true
 Accept: {{contentType}}
 
 ### [Caso de error - 400 Bad Request real] Futbolista inexistente
-# Contrato original: esperaba 404 Not Found.
 
 POST {{baseUrl}}/plantillas/{{plantillaId}}/jugadores/999999?esTitular=true
 Accept: {{contentType}}
@@ -226,7 +221,7 @@ Accept: {{contentType}}
 # ------------------------------------------------------------------------------
 # Chequear formacion valida da true y mas arribita false, porque? no coincide
 
-### Consultar validez de plantilla (contrato: 200 OK | real actual: 404 ruta no implementada)
+### Consultar validez de plantilla (esperar: 200 OK)
 GET {{baseUrl}}/plantillas/{{plantillaId}}/validez
 Accept: {{contentType}}
 
@@ -242,6 +237,6 @@ Accept: {{contentType}}
 GET {{baseUrl}}/plantillas/{{plantillaId}}/puntaje/{{fecha}}
 Accept: {{contentType}}
 
-### [Caso de error - 400 Bad Request en contrato | real actual: 404 ruta no implementada] Formato de fecha inválido
+### Caso de error - 400 Bad Request, Formato de fecha inválido
 GET {{baseUrl}}/plantillas/{{plantillaId}}/puntaje/fecha-invalida
 Accept: {{contentType}}
