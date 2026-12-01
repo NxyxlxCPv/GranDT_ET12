@@ -1,3 +1,4 @@
+using GranDT_ET12.Configuracion;
 using GranDT_ET12.Modelos;
 using GranDT_ET12.Service;
 using Microsoft.AspNetCore.Mvc;
@@ -31,10 +32,15 @@ namespace GranDT_ET12API.Controllers
             try
             {
                 int id = _usuarioService.Registrar(usuario, peticion.Password);
-                return Ok(new { id });
+                usuario.Id = id;
+                return CreatedAtAction(nameof(ObtenerPorId), new { id }, usuario);
             }
             catch (ReglaNegocioException ex)
             {
+                if (ex.Message.Contains("Ya existe") || ex.Message.Contains("ya esta"))
+                {
+                    return Conflict(new { error = ex.Message });
+                }
                 return BadRequest(new { error = ex.Message });
             }
         }
@@ -67,11 +73,18 @@ namespace GranDT_ET12API.Controllers
             try
             {
                 int id = _plantillaService.Crear(usuarioId);
-                return Ok(new { id });
+                Plantilla plantilla = new Plantilla
+                {
+                    Id = id,
+                    UsuarioId = usuarioId,
+                    PresupuestoMaximo = Constantes.PresupuestoMaximoPlantilla,
+                    CantidadMaximaJugadores = Constantes.MaxJugadoresPlantilla
+                };
+                return CreatedAtAction(nameof(PlantillasController.ObtenerPorId), "Plantillas", new { id }, plantilla);
             }
             catch (ReglaNegocioException ex)
             {
-                return BadRequest(new { error = ex.Message });
+                return NotFound(new { error = ex.Message });
             }
         }
 
@@ -79,7 +92,14 @@ namespace GranDT_ET12API.Controllers
         [HttpGet("{usuarioId}/plantillas")]
         public ActionResult<IEnumerable<Plantilla>> ObtenerPlantillas(int usuarioId)
         {
-            return Ok(_plantillaService.ObtenerPorUsuario(usuarioId));
+            try
+            {
+                return Ok(_plantillaService.ObtenerPorUsuario(usuarioId));
+            }
+            catch (ReglaNegocioException ex)
+            {
+                return NotFound(new { error = ex.Message });
+            }
         }
     }
 }

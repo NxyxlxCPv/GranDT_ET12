@@ -43,10 +43,18 @@ namespace GranDT_ET12API.Controllers
             try
             {
                 _plantillaService.AgregarJugador(plantillaId, futbolistaId, esTitular);
-                return Ok(new { mensaje = "Jugador agregado a la plantilla." });
+                return Ok(new { plantillaId, futbolistaId, esTitular, mensaje = "Jugador agregado a la plantilla." });
             }
             catch (ReglaNegocioException ex)
             {
+                if (ex.Message.Contains("no existe"))
+                {
+                    return NotFound(new { error = ex.Message });
+                }
+                if (ex.Message.Contains("ya se encuentra"))
+                {
+                    return Conflict(new { error = ex.Message });
+                }
                 return BadRequest(new { error = ex.Message });
             }
         }
@@ -61,6 +69,36 @@ namespace GranDT_ET12API.Controllers
                 return NotFound(new { error = "El futbolista no esta en la plantilla." });
             }
             return Ok(new { mensaje = "Jugador quitado de la plantilla." });
+        }
+
+        // GET /plantillas/5/validez
+        [HttpGet("{plantillaId}/validez")]
+        public ActionResult<ValidezPlantilla> ObtenerValidez(int plantillaId)
+        {
+            ValidezPlantilla? validez = _plantillaService.ObtenerValidez(plantillaId);
+            if (validez == null)
+            {
+                return NotFound(new { error = "La plantilla no existe." });
+            }
+            return Ok(validez);
+        }
+
+        // GET /plantillas/5/puntaje/6
+        [HttpGet("{plantillaId}/puntaje/{fecha}")]
+        public ActionResult<PuntajePlantillaFecha> ObtenerPuntajePorFecha(int plantillaId, string fecha)
+        {
+            try
+            {
+                return Ok(_plantillaService.ObtenerPuntajePorFecha(plantillaId, fecha));
+            }
+            catch (FormatException ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+            catch (ReglaNegocioException ex)
+            {
+                return NotFound(new { error = ex.Message });
+            }
         }
     }
 }

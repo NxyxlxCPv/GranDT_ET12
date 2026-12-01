@@ -23,7 +23,12 @@ builder.Services.AddScoped<UsuarioService>();
 builder.Services.AddScoped<EquipoService>();
 builder.Services.AddScoped<FutbolistaService>();
 builder.Services.AddScoped<PuntuacionService>();
-builder.Services.AddScoped<PlantillaService>();
+builder.Services.AddScoped<PlantillaService>(sp => new PlantillaService(
+    sp.GetRequiredService<IPlantillaRepositorio>(),
+    sp.GetRequiredService<IDetallePlantillaRepositorio>(),
+    sp.GetRequiredService<IUsuarioRepositorio>(),
+    sp.GetRequiredService<IFutbolistaRepositorio>(),
+    sp.GetRequiredService<IPuntuacionRepositorio>()));
 
 var app = builder.Build();
 

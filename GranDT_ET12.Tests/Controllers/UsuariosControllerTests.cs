@@ -39,14 +39,14 @@ namespace GranDT_ET12.Tests.Controllers
         // ---------- Registrar ----------
 
         [Fact]
-        public void T1_Registrar_DatosValidos_DevuelveOkConElId()
+        public void T1_Registrar_DatosValidos_DevuelveCreatedConElUsuario()
         {
             _usuarioServicioFalso.Setup(s => s.Registrar(It.IsAny<Usuario>(), "1234")).Returns(7);
 
             ActionResult resultado = _controlador.Registrar(CrearPeticion());
 
-            OkObjectResult ok = Assert.IsType<OkObjectResult>(resultado);
-            Assert.Contains("7", ok.Value!.ToString());
+            CreatedAtActionResult created = Assert.IsType<CreatedAtActionResult>(resultado);
+            Assert.Equal(7, ((Usuario)created.Value!).Id);
         }
 
         [Fact]
@@ -66,15 +66,15 @@ namespace GranDT_ET12.Tests.Controllers
         }
 
         [Fact]
-        public void T3_Registrar_EmailDuplicado_DevuelveBadRequest()
+        public void T3_Registrar_EmailDuplicado_DevuelveConflict()
         {
             _usuarioServicioFalso.Setup(s => s.Registrar(It.IsAny<Usuario>(), It.IsAny<string>()))
                                  .Throws(new ReglaNegocioException("El email ya esta registrado."));
 
             ActionResult resultado = _controlador.Registrar(CrearPeticion());
 
-            BadRequestObjectResult badRequest = Assert.IsType<BadRequestObjectResult>(resultado);
-            Assert.Contains("El email ya esta registrado.", badRequest.Value!.ToString());
+            ConflictObjectResult conflict = Assert.IsType<ConflictObjectResult>(resultado);
+            Assert.Contains("El email ya esta registrado.", conflict.Value!.ToString());
         }
 
         // ---------- Obtener ----------
@@ -116,24 +116,24 @@ namespace GranDT_ET12.Tests.Controllers
         // ---------- Plantillas del usuario ----------
 
         [Fact]
-        public void T7_CrearPlantilla_Correcto_DevuelveOkConElId()
+        public void T7_CrearPlantilla_Correcto_DevuelveCreatedConLaPlantilla()
         {
             _plantillaServicioFalso.Setup(s => s.Crear(3)).Returns(10);
 
             ActionResult resultado = _controlador.CrearPlantilla(3);
 
-            OkObjectResult ok = Assert.IsType<OkObjectResult>(resultado);
-            Assert.Contains("10", ok.Value!.ToString());
+            CreatedAtActionResult created = Assert.IsType<CreatedAtActionResult>(resultado);
+            Assert.Equal(10, ((Plantilla)created.Value!).Id);
         }
 
         [Fact]
-        public void T8_CrearPlantilla_ReglaDeNegocioFalla_DevuelveBadRequest()
+        public void T8_CrearPlantilla_ReglaDeNegocioFalla_DevuelveNotFound()
         {
             _plantillaServicioFalso.Setup(s => s.Crear(3)).Throws(new ReglaNegocioException("El usuario no existe."));
 
             ActionResult resultado = _controlador.CrearPlantilla(3);
 
-            Assert.IsType<BadRequestObjectResult>(resultado);
+            Assert.IsType<NotFoundObjectResult>(resultado);
         }
 
         [Fact]

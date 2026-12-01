@@ -22,15 +22,15 @@ namespace GranDT_ET12.Tests.Controllers
         }
 
         [Fact]
-        public void T1_Cargar_DatosValidos_DevuelveOkConElId()
+        public void T1_Cargar_DatosValidos_DevuelveCreatedConElId()
         {
             _servicioFalso.Setup(s => s.Cargar(It.IsAny<PuntuacionFecha>())).Returns(5);
             var puntuacion = new PuntuacionFecha { FutbolistaId = 7, NumeroFecha = 4, Puntaje = 8m };
 
             ActionResult resultado = _controlador.Cargar(puntuacion);
 
-            OkObjectResult ok = Assert.IsType<OkObjectResult>(resultado);
-            Assert.Contains("5", ok.Value!.ToString());
+            CreatedAtActionResult created = Assert.IsType<CreatedAtActionResult>(resultado);
+            Assert.Equal(5, ((PuntuacionFecha)created.Value!).Id);
             _servicioFalso.Verify(s => s.Cargar(puntuacion), Times.Once);
         }
 

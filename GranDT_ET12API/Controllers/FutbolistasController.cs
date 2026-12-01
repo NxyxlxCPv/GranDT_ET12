@@ -22,15 +22,20 @@ namespace GranDT_ET12API.Controllers
             try
             {
                 int id = _futbolistaService.Crear(futbolista);
-                return Ok(new { id });
+                futbolista.Id = id;
+                return CreatedAtAction(nameof(ObtenerPorId), new { id }, futbolista);
             }
             catch (ReglaNegocioException ex)
             {
+                if (ex.Message.Contains("maximo"))
+                {
+                    return Conflict(new { error = ex.Message });
+                }
                 return BadRequest(new { error = ex.Message });
             }
             catch (InvalidOperationException ex)
             {
-                return BadRequest(new { mensaje = ex.Message });
+                return Conflict(new { error = ex.Message });
             }
         }
 

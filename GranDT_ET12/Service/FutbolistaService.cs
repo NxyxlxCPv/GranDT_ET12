@@ -17,24 +17,22 @@ namespace GranDT_ET12.Service
 
         public int Crear(Futbolista futbolista)
         {
-            if (futbolista.Nombre == "" || futbolista.Apellido == "")
+            if (string.IsNullOrWhiteSpace(futbolista.Nombre) || string.IsNullOrWhiteSpace(futbolista.Apellido))
             {
                 throw new ReglaNegocioException("El nombre y el apellido son obligatorios.");
             }
-            //if (futbolista.Cotizacion <= 0 || futbolista.Cotizacion > Constantes.CotizacionMaxima)
-            //{
-            //    throw new ReglaNegocioException("La cotizacion debe ser mayor a 0 y menor o igual a " + Constantes.CotizacionMaxima);
-            //}
             if (_futbolistaRepositorio.ExisteFutbolista(futbolista.Id))
             {
                 throw new InvalidOperationException("Ya existe un futbolista registrado con el ID especificado.");
             }
-
             if (_equipoRepositorio.ObtenerPorId(futbolista.EquipoId) == null)
             {
                 throw new ReglaNegocioException("El equipo indicado no existe.");
             }
-            //TODO traer cantidad
+            if (futbolista.Cotizacion <= 0 || futbolista.Cotizacion > Constantes.CotizacionMaxima)
+            {
+                throw new ReglaNegocioException("La cotizacion debe ser mayor a 0 y menor o igual a " + Constantes.CotizacionMaxima);
+            }
             int cantidadFutbolistas = _futbolistaRepositorio.ContarFutbolistas();
             if (cantidadFutbolistas >= Constantes.MaxFutbolistas)
             {

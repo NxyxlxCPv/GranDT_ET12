@@ -22,10 +22,19 @@ namespace GranDT_ET12API.Controllers
             try
             {
                 int id = _puntuacionService.Cargar(puntuacion);
-                return Ok(new { id });
+                puntuacion.Id = id;
+                return CreatedAtAction(nameof(ObtenerPorFutbolista), new { futbolistaId = puntuacion.FutbolistaId }, puntuacion);
             }
             catch (ReglaNegocioException ex)
             {
+                if (ex.Message.Contains("no existe"))
+                {
+                    return NotFound(new { error = ex.Message });
+                }
+                if (ex.Message.Contains("ya tiene"))
+                {
+                    return Conflict(new { error = ex.Message });
+                }
                 return BadRequest(new { error = ex.Message });
             }
         }
