@@ -90,7 +90,7 @@ Content-Type: {{contentType}}
 {
   "nombre": "Martín",
   "apellido": "Gómez",
-  "email": "martin.gomez@example.com",
+  "email": "julian.perez@example.com",
   "fechaNacimiento": "2008-05-10",
   "password": "PasswordSegura123!"
 }
@@ -130,7 +130,7 @@ Content-Type: {{contentType}}
 
 {
   "futbolistaId": {{futbolistaId}},
-  "numeroFecha": 7,
+  "numeroFecha": 8,
   "puntaje": 8.5
 }
 
@@ -197,7 +197,7 @@ Accept: {{contentType}}
 # 8. POST /api/plantillas/{id}/jugadores -> 200, plantilla actualizada; 400, 404 o 409
 # ------------------------------------------------------------------------------
 ### Agregar  jugador en plantilla (esperado: 200 OK)
-POST {{baseUrl}}/plantillas/{{plantillaId}}/jugadores/{{futbolistaId}}?esTitular=false
+POST {{baseUrl}}/plantillas/{{plantillaId}}/jugadores/4?esTitular=true
 Accept: {{contentType}}
 
 ### [Caso de error - 400 Bad Request real] Plantilla inexistente
